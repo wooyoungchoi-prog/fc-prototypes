@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>FC-3464 커리큘럼 엑셀 양식 — 부록여부 컬럼 추가</title>
+<style>
+  body {
+    margin: 0; padding: 32px;
+    font-family: "Apple SD Gothic Neo", "Pretendard", -apple-system, sans-serif;
+    background: #f8f9fa; font-size: 13px; color: #202124;
+  }
+  h1 { font-size: 18px; margin: 0 0 6px; }
+  .sub { color: #5f6368; font-size: 12px; margin-bottom: 20px; }
+  .legend { display: inline-block; margin-bottom: 12px; padding: 6px 10px; background: #fffbef; border-left: 3px solid #f3c969; border-radius: 3px; font-size: 12px; }
+  .legend code { background: #fff; padding: 1px 5px; border-radius: 2px; border: 1px solid #e3e6ea; font-size: 11px; }
+
+  table {
+    border-collapse: collapse; background: #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    font-size: 13px;
+  }
+  th, td {
+    border: 1px solid #d6d9dd;
+    padding: 6px 12px;
+    text-align: left;
+    white-space: nowrap;
+  }
+  th {
+    background: #f0f1f3; font-weight: 600; color: #202124;
+    text-align: center;
+  }
+  th.new {
+    background: #946200; color: #fff;
+    position: relative;
+  }
+  th.new::after {
+    content: "🆕"; position: absolute; top: -8px; right: -8px;
+    background: #fff; border-radius: 50%; width: 20px; height: 20px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  }
+  td.num { text-align: center; color: #5f6368; width: 70px; }
+  td.new { background: #fffbef; text-align: center; font-weight: 600; font-family: "Menlo", monospace; font-size: 12px; }
+  td.new.true { color: #946200; }
+  td.new.false { color: #5f6368; }
+  tr.supplement-row { background: #fffdf5; }
+  tr.supplement-row td { color: #946200; }
+
+  .note {
+    margin-top: 16px; font-size: 12px; color: #5f6368; line-height: 1.6;
+    max-width: 900px;
+  }
+  .note ul { padding-left: 20px; margin: 6px 0; }
+</style>
+</head>
+<body>
+  <h1>커리큘럼 엑셀 일괄 업로드 양식 (FC-3464 적용 후)</h1>
+  <div class="sub">기존 6개 컬럼 + <strong>부록여부 (TRUE/FALSE)</strong> 1개 컬럼 추가</div>
+
+  <div class="legend">
+    🆕 신규 컬럼 <code>부록여부</code> — 빈 값은 <code>FALSE</code>로 처리되어 기존 양식 사용자도 호환
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Part 번호</th>
+        <th>Part 명</th>
+        <th>Chapter 번호</th>
+        <th>Chapter 명</th>
+        <th>Clip 번호</th>
+        <th>Clip 명</th>
+        <th class="new">부록여부</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="num">1</td><td>프로젝트 소개</td><td class="num">1</td><td>개요 및 목표</td><td class="num">1</td><td>환영 및 소개 영상</td><td class="new false">FALSE</td></tr>
+      <tr><td class="num">1</td><td>프로젝트 소개</td><td class="num">1</td><td>개요 및 목표</td><td class="num">2</td><td>학습 목표 설정</td><td class="new false">FALSE</td></tr>
+      <tr><td class="num">1</td><td>프로젝트 소개</td><td class="num">2</td><td>환경 설정</td><td class="num">3</td><td>개발 환경 구축 가이드</td><td class="new false">FALSE</td></tr>
+      <tr><td class="num">2</td><td>기본 개념 학습</td><td class="num">3</td><td>데이터 구조</td><td class="num">4</td><td>배열과 리스트 이해하기</td><td class="new false">FALSE</td></tr>
+      <tr><td class="num">2</td><td>기본 개념 학습</td><td class="num">3</td><td>데이터 구조</td><td class="num">5</td><td>스택과 큐 활용 예시</td><td class="new false">FALSE</td></tr>
+      <tr><td class="num">2</td><td>기본 개념 학습</td><td class="num">4</td><td>알고리즘 기초</td><td class="num">6</td><td>정렬 알고리즘 소개</td><td class="new false">FALSE</td></tr>
+      <tr><td class="num">3</td><td>심화 기능 구현</td><td class="num">5</td><td>API 연동</td><td class="num">7</td><td>RESTful API 기본</td><td class="new false">FALSE</td></tr>
+      <tr><td class="num">3</td><td>심화 기능 구현</td><td class="num">5</td><td>API 연동</td><td class="num">8</td><td>인증 및 보안 처리</td><td class="new false">FALSE</td></tr>
+      <tr><td class="num">3</td><td>심화 기능 구현</td><td class="num">6</td><td>테스트 자동화</td><td class="num">9</td><td>유닛 테스트 작성법</td><td class="new false">FALSE</td></tr>
+      <tr class="supplement-row"><td class="num">4</td><td>[부록] 강의장 활용 가이드</td><td class="num">7</td><td>OT 영상</td><td class="num">10</td><td>강의장 둘러보기</td><td class="new true">TRUE</td></tr>
+      <tr class="supplement-row"><td class="num">4</td><td>[부록] 강의장 활용 가이드</td><td class="num">7</td><td>OT 영상</td><td class="num">11</td><td>학습 팁</td><td class="new true">TRUE</td></tr>
+      <tr class="supplement-row"><td class="num">4</td><td>[부록] 강의장 활용 가이드</td><td class="num">8</td><td>강사 인사</td><td class="num">12</td><td>강사 인터뷰 영상</td><td class="new true">TRUE</td></tr>
+      <tr class="supplement-row"><td class="num">2</td><td>기본 개념 학습</td><td class="num">3</td><td>데이터 구조</td><td class="num">13</td><td>🎁 보너스 클립 (단독 부록)</td><td class="new true">TRUE</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note">
+    <strong>입력 규칙</strong>
+    <ul>
+      <li><code>TRUE</code> — 해당 클립을 부록으로 처리 (수강률·수강시간·환불 차감액 산정에서 제외)</li>
+      <li><code>FALSE</code> 또는 빈 값 — 정규 클립 (수강률 반영)</li>
+      <li>대소문자 무관 (<code>true</code>, <code>True</code>, <code>TRUE</code> 모두 인식)</li>
+      <li>컬럼이 없는 기존 양식으로도 업로드 가능 (모든 클립이 FALSE로 처리됨)</li>
+    </ul>
+  </div>
+</body>
+</html>

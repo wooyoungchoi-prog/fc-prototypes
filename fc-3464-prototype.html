@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>FC-3464 부록 Flag UI 프로토타입</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --border: #e3e6ea;
+    --text: #1f2328;
+    --muted: #6b7280;
+    --primary: #2f80ed;
+    --danger: #e64a55;
+    --success: #16a085;
+    --warn: #f1a83a;
+    --supplement-bg: #fff7e8;
+    --supplement-border: #f3c969;
+    --supplement-text: #946200;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+  }
+  .container { max-width: 1480px; margin: 0 auto; padding: 24px; }
+  h1 { font-size: 18px; margin: 0 0 8px; }
+  .subtitle { color: var(--muted); font-size: 12px; margin-bottom: 20px; }
+
+  .toolbar { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .toolbar h2 { font-size: 14px; margin: 0 12px 0 0; }
+  .btn {
+    padding: 6px 12px; border-radius: 4px; border: none; font-size: 12px;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+  }
+  .btn-add { background: var(--danger); color: #fff; }
+  .btn-upload { background: #2bb673; color: #fff; }
+  .btn-icon {
+    width: 28px; height: 28px; padding: 0; justify-content: center;
+    background: #2c3137; color: #fff; border-radius: 4px;
+  }
+  .btn-icon-light { background: #fff; border: 1px solid var(--border); color: var(--muted); }
+  .btn-folder-add { background: var(--danger); color: #fff; width: 28px; height: 28px; padding: 0; justify-content: center; }
+  .btn-clip-add { background: #1abc9c; color: #fff; width: 28px; height: 28px; padding: 0; justify-content: center; }
+
+  .search-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .search-cell label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .search-input {
+    display: flex; align-items: center; background: #fff;
+    border: 1px solid var(--border); border-radius: 4px; padding: 4px;
+  }
+  .search-input .icon { padding: 0 8px; color: #2c3137; }
+  .search-input input { flex: 1; border: none; outline: none; padding: 6px; font-size: 13px; }
+
+  .legend { display: flex; gap: 16px; align-items: center; padding: 12px 16px; background: #fff; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 16px; font-size: 12px; }
+  .legend .stats { margin-left: auto; color: var(--muted); }
+  .legend .stats strong { color: var(--text); }
+  .swatch { display: inline-block; width: 14px; height: 14px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
+  .swatch.regular { background: #fff; border: 1px solid var(--border); }
+  .swatch.supplement { background: var(--supplement-bg); border: 1px solid var(--supplement-border); }
+
+  .curriculum { background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 16px; }
+  .part {
+    border: 1px solid var(--border); border-radius: 6px; margin-bottom: 12px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .part.is-supplement { background: var(--supplement-bg); border-color: var(--supplement-border); }
+  .part-header {
+    display: flex; align-items: center; gap: 6px; padding: 10px 12px;
+  }
+  .part-header input[type="checkbox"] { margin: 0 4px 0 0; }
+  .icon-folder { color: var(--muted); }
+  .name-input {
+    flex: 1; padding: 6px 10px; border: 1px solid var(--border); border-radius: 4px;
+    font-size: 13px; background: #fff;
+  }
+  .part.is-supplement .name-input { background: #fffbef; }
+
+  .toggle-supplement {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 16px;
+    border: 1px solid var(--border); background: #fff;
+    font-size: 11px; cursor: pointer; user-select: none;
+    color: var(--muted); white-space: nowrap;
+  }
+  .toggle-supplement.on {
+    background: var(--supplement-text); border-color: var(--supplement-text);
+    color: #fff;
+  }
+  .toggle-supplement .dot {
+    width: 8px; height: 8px; border-radius: 50%; background: #cbd0d6;
+  }
+  .toggle-supplement.on .dot { background: #fff; }
+
+  .part-actions, .clip-actions { display: flex; gap: 4px; }
+
+  .part-body { padding: 0 12px 12px 12px; }
+
+  .clip-row, .chapter-row {
+    display: flex; align-items: center; gap: 6px; padding: 6px 0;
+    margin-left: 8px;
+  }
+  .chapter-row { margin-top: 6px; }
+  .chapter-name {
+    flex: 1; padding: 6px 10px; border: 1px solid var(--border); border-radius: 4px;
+    background: #fafbfc; font-size: 13px;
+  }
+  .chapter-clips { margin-left: 28px; }
+
+  .clip-row .play-icon { color: var(--success); padding: 0 4px; cursor: pointer; }
+  .clip-row.is-supplement {
+    background: var(--supplement-bg);
+    border-radius: 4px; padding: 6px 8px;
+  }
+  .clip-row.is-supplement .name-input { background: #fffbef; border-color: var(--supplement-border); }
+
+  .badge-supplement {
+    display: inline-block; font-size: 10px; padding: 2px 6px;
+    background: var(--supplement-text); color: #fff; border-radius: 3px;
+    margin-left: 4px; font-weight: 600;
+  }
+
+  .video-btn {
+    padding: 4px 10px; background: #fff; border: 1px solid var(--border);
+    border-radius: 4px; font-size: 12px; color: var(--muted); cursor: pointer;
+  }
+  .subtitle-btn { background: #2c3137; color: #fff; padding: 4px 10px; border: none; border-radius: 4px; font-size: 11px; cursor: pointer; }
+
+  .footer-note {
+    margin-top: 24px; padding: 12px 16px; background: #eef4ff;
+    border: 1px solid #c7dafe; border-radius: 6px; font-size: 12px; color: #1d4d9e;
+  }
+  .footer-note strong { color: #0a3580; }
+
+  /* Modal for excel upload */
+  .modal-mask { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: none; align-items: center; justify-content: center; }
+  .modal-mask.show { display: flex; }
+  .modal {
+    background: #fff; border-radius: 8px; padding: 20px 24px; width: 480px; max-width: 90vw;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  }
+  .modal h3 { margin: 0 0 12px; font-size: 16px; }
+  .modal .close { float: right; cursor: pointer; color: var(--muted); font-size: 18px; line-height: 1; }
+  .modal ul { padding-left: 18px; margin: 12px 0; }
+  .modal li { margin-bottom: 6px; font-size: 13px; }
+  .modal .warn { color: var(--danger); }
+  .modal .new-col { background: #fffbef; padding: 8px 12px; border-left: 3px solid var(--supplement-border); border-radius: 4px; margin: 12px 0; font-size: 13px; }
+  .modal .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+  /* Excel preview table */
+  .excel-preview { margin-top: 12px; }
+  .excel-preview table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  .excel-preview th, .excel-preview td { border: 1px solid #d6d9dd; padding: 4px 6px; text-align: center; }
+  .excel-preview th { background: #f0f1f3; font-weight: 600; }
+  .excel-preview th.new { background: var(--supplement-text); color: #fff; }
+  .excel-preview td.new { background: #fffbef; font-weight: 600; }
+  .excel-preview td.new.true { color: var(--supplement-text); }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>FC-3464 — 수강률 미반영 영역 (부록 Flag) 프로토타입</h1>
+  <div class="subtitle">코스 &gt; 온라인 강의 상세 — 파트/클립 부록 토글 UI</div>
+
+  <div class="toolbar">
+    <h2>파트 &amp; 강의 목록</h2>
+    <button class="btn btn-add">+ 파트 추가</button>
+    <button class="btn btn-upload" onclick="document.getElementById('uploadModal').classList.add('show')">📋 엑셀 업로드</button>
+  </div>
+
+  <div class="search-row">
+    <div class="search-cell">
+      <label>파트 검색</label>
+      <div class="search-input"><span class="icon">🎬</span><input type="text" placeholder="파트명 검색"></div>
+    </div>
+    <div class="search-cell">
+      <label>클립 검색</label>
+      <div class="search-input"><span class="icon">🎬</span><input type="text" placeholder="클립명 검색"></div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span><span class="swatch regular"></span>정규 (수강률 반영)</span>
+    <span><span class="swatch supplement"></span>부록 (수강률 미반영)</span>
+    <div class="stats">
+      정규 클립 <strong id="stat-regular">0</strong>개 · 부록 클립 <strong id="stat-supplement">0</strong>개
+    </div>
+  </div>
+
+  <div class="curriculum" id="curriculum"></div>
+
+  <div class="footer-note">
+    <strong>정책 요약</strong> — 데이터는 <strong>클립의 <code>부록여부</code>에만</strong> 저장됩니다. 파트 토글은 하위 클립 전체를 일괄 ON/OFF 시키는 편의 액션이며, 챕터 토글은 없습니다. 부록 클립은 수강률·수강시간·환불 차감액 산정에서 제외됩니다.
+  </div>
+</div>
+
+<!-- 엑셀 업로드 모달 -->
+<div class="modal-mask" id="uploadModal">
+  <div class="modal">
+    <span class="close" onclick="document.getElementById('uploadModal').classList.remove('show')">×</span>
+    <h3>커리큘럼 엑셀 일괄 업로드</h3>
+    <ul>
+      <li><strong>지정된 양식</strong>으로 ① 구글 스프레드시트에서 데이터 작성 후 ② csv 형식으로 다운로드받아서 ③ 그대로 업로드해 주세요.</li>
+      <li class="warn">(구글 스프레드시트에서 먼저 작성한 후 csv 형식으로 다운로드해서 업로드해야 인코딩 깨짐 이슈가 없습니다.)</li>
+      <li>최대 입력은 600 행을 넘을 수 없습니다.</li>
+      <li>업로드 시 기존 데이터는 덮어쓰게 됩니다.</li>
+    </ul>
+
+    <div class="new-col">
+      🆕 <strong>신규 컬럼</strong>: <code>부록여부</code> (TRUE/FALSE) — 빈 값은 FALSE로 처리되어 기존 양식 호환
+    </div>
+
+    <div class="excel-preview">
+      <table>
+        <thead>
+          <tr>
+            <th>Part 번호</th><th>Part 명</th><th>Chapter 번호</th><th>Chapter 명</th><th>Clip 번호</th><th>Clip 명</th><th class="new">부록여부 🆕</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>프로젝트 소개</td><td>1</td><td>개요 및 목표</td><td>1</td><td>환영 영상</td><td class="new">FALSE</td></tr>
+          <tr><td>1</td><td>프로젝트 소개</td><td>1</td><td>개요 및 목표</td><td>2</td><td>학습 목표</td><td class="new">FALSE</td></tr>
+          <tr><td>2</td><td>기본 개념</td><td>3</td><td>데이터 구조</td><td>5</td><td>스택과 큐</td><td class="new">FALSE</td></tr>
+          <tr><td>4</td><td>[부록] 보너스</td><td>7</td><td>강의장 활용</td><td>10</td><td>OT 영상</td><td class="new true">TRUE</td></tr>
+          <tr><td>4</td><td>[부록] 보너스</td><td>7</td><td>강의장 활용</td><td>11</td><td>강사 인터뷰</td><td class="new true">TRUE</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-icon-light" style="padding:6px 12px;width:auto;height:auto" onclick="document.getElementById('uploadModal').classList.remove('show')">취소</button>
+      <button class="btn btn-add" style="background:var(--danger)">확인</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // 더미 데이터
+  const data = [
+    {
+      id: 'p1', name: '프로젝트 소개', supplement: false,
+      chapters: [
+        { name: '개요 및 목표', clips: [
+          { id: 'c1', name: '환영 영상', supplement: false },
+          { id: 'c2', name: '학습 목표 설정', supplement: false },
+        ]},
+        { name: '환경 설정', clips: [
+          { id: 'c3', name: '개발 환경 구축 가이드', supplement: false },
+        ]},
+      ],
+      directClips: []
+    },
+    {
+      id: 'p2', name: '기본 개념 학습', supplement: false,
+      chapters: [
+        { name: '데이터 구조', clips: [
+          { id: 'c4', name: '배열과 리스트 이해하기', supplement: false },
+          { id: 'c5', name: '스택과 큐 활용 예시', supplement: false },
+        ]},
+      ],
+      directClips: [
+        { id: 'c6', name: '🎁 보너스 클립 (단독 부록)', supplement: true },
+      ]
+    },
+    {
+      id: 'p3', name: '심화 기능 구현', supplement: false,
+      chapters: [
+        { name: 'API 연동', clips: [
+          { id: 'c7', name: 'RESTful API 기본', supplement: false },
+          { id: 'c8', name: '인증 및 보안 처리', supplement: false },
+        ]},
+      ],
+      directClips: []
+    },
+    {
+      id: 'p4', name: '[부록] 강의장 활용 가이드', supplement: true,
+      chapters: [
+        { name: 'OT 영상', clips: [
+          { id: 'c9', name: '강의장 둘러보기', supplement: true },
+          { id: 'c10', name: '학습 팁', supplement: true },
+        ]},
+      ],
+      directClips: [
+        { id: 'c11', name: '강사 인사 영상', supplement: true },
+      ]
+    }
+  ];
+
+  function render() {
+    const root = document.getElementById('curriculum');
+    root.innerHTML = '';
+    let regular = 0, supplement = 0;
+
+    data.forEach(part => {
+      const partEl = document.createElement('div');
+      partEl.className = 'part' + (part.supplement ? ' is-supplement' : '');
+      partEl.innerHTML = `
+        <div class="part-header">
+          <input type="checkbox">
+          <span class="icon-folder">📁</span>
+          <input class="name-input" value="${part.name}">
+          <button class="toggle-supplement ${part.supplement ? 'on' : ''}" onclick="togglePart('${part.id}')">
+            <span class="dot"></span>
+            <span>${part.supplement ? '부록 ON' : '부록 OFF'}</span>
+          </button>
+          <button class="btn btn-folder-add" title="챕터 추가">📂</button>
+          <button class="btn btn-clip-add" title="클립 추가">+</button>
+          <button class="btn btn-icon-light">⧉</button>
+          <button class="btn btn-icon-light">🗑</button>
+          <button class="btn btn-icon-light">✉</button>
+        </div>
+        <div class="part-body" id="body-${part.id}"></div>
+      `;
+      root.appendChild(partEl);
+
+      const body = partEl.querySelector('.part-body');
+
+      // 직속 클립 (챕터 없이 파트 바로 아래)
+      part.directClips.forEach(clip => {
+        body.appendChild(makeClipEl(part.id, clip));
+        if (clip.supplement) supplement++; else regular++;
+      });
+
+      // 챕터들
+      part.chapters.forEach((chapter, ci) => {
+        const chapterEl = document.createElement('div');
+        chapterEl.innerHTML = `
+          <div class="chapter-row">
+            <span class="icon-folder">📁</span>
+            <input class="chapter-name" value="${chapter.name}">
+            <button class="btn btn-clip-add" title="클립 추가">+</button>
+            <button class="btn btn-icon-light">⧉</button>
+            <button class="btn btn-icon-light">🗑</button>
+            <button class="btn btn-icon-light">✉</button>
+          </div>
+          <div class="chapter-clips" id="ch-${part.id}-${ci}"></div>
+        `;
+        body.appendChild(chapterEl);
+        const clipsContainer = chapterEl.querySelector('.chapter-clips');
+        chapter.clips.forEach(clip => {
+          clipsContainer.appendChild(makeClipEl(part.id, clip));
+          if (clip.supplement) supplement++; else regular++;
+        });
+      });
+    });
+
+    document.getElementById('stat-regular').textContent = regular;
+    document.getElementById('stat-supplement').textContent = supplement;
+  }
+
+  function makeClipEl(partId, clip) {
+    const row = document.createElement('div');
+    row.className = 'clip-row' + (clip.supplement ? ' is-supplement' : '');
+    row.innerHTML = `
+      <span class="play-icon">▶</span>
+      <input class="name-input" value="${clip.name}">
+      ${clip.supplement ? '<span class="badge-supplement">부록</span>' : ''}
+      <button class="toggle-supplement ${clip.supplement ? 'on' : ''}" onclick="toggleClip('${partId}','${clip.id}')">
+        <span class="dot"></span>
+        <span>${clip.supplement ? '부록' : '정규'}</span>
+      </button>
+      <button class="video-btn">영상…</button>
+      <button class="btn btn-icon-light">⧉</button>
+      <button class="btn btn-icon-light">🗑</button>
+      <button class="btn btn-icon-light">✉</button>
+      <button class="subtitle-btn">자막 ✕</button>
+    `;
+    return row;
+  }
+
+  function togglePart(partId) {
+    const part = data.find(p => p.id === partId);
+    part.supplement = !part.supplement;
+    // 일괄 ON/OFF — 데이터는 클립에만 저장되지만 UI 편의상 part.supplement도 시각화 용도로 사용
+    const newVal = part.supplement;
+    part.directClips.forEach(c => c.supplement = newVal);
+    part.chapters.forEach(ch => ch.clips.forEach(c => c.supplement = newVal));
+    render();
+  }
+
+  function toggleClip(partId, clipId) {
+    const part = data.find(p => p.id === partId);
+    let target = part.directClips.find(c => c.id === clipId);
+    if (!target) {
+      for (const ch of part.chapters) {
+        target = ch.clips.find(c => c.id === clipId);
+        if (target) break;
+      }
+    }
+    if (target) target.supplement = !target.supplement;
+    // 파트의 모든 클립이 부록이면 part.supplement = true 시각화
+    const allClips = [...part.directClips, ...part.chapters.flatMap(ch => ch.clips)];
+    part.supplement = allClips.length > 0 && allClips.every(c => c.supplement);
+    render();
+  }
+
+  render();
+</script>
+</body>
+</html>
